@@ -1,0 +1,108 @@
+C51 COMPILER V9.60.0.0   PROJECT                                                           05/22/2024 19:10:38 PAGE 1   
+
+
+C51 COMPILER V9.60.0.0, COMPILATION OF MODULE PROJECT
+OBJECT MODULE PLACED IN project.OBJ
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE project.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\p
+                    -roject.lst) TABS(2)
+
+line level    source
+
+   1          #include<reg51.h>
+   2          #define ADC_input P1
+   3          #define data P0
+   4          sbit READ = P3^6;
+   5          sbit WRITE = P3^5;
+   6          sbit INTR = P3^4;
+   7          sbit RS = P3^0;
+   8          sbit RW = P3^1;
+   9          sbit EN = P3^2;
+  10          
+  11          void delay(unsigned int time)
+  12          {
+  13   1        unsigned int i,j;
+  14   1        for(i=0;i<time;i++)
+  15   1        for(j=0;j<1275;j++);
+  16   1      }
+  17          
+  18          void cmd(unsigned char command)
+  19          {
+  20   1        data  = command;
+  21   1        RS = 0;
+  22   1        RW = 0;
+  23   1        EN = 1;
+  24   1        delay(10);
+  25   1        EN = 0;
+  26   1      }
+  27          void write(unsigned char data_)
+  28          {
+  29   1        data = data_;
+  30   1        RS  = 1;
+  31   1        RW  = 0;
+  32   1        EN  = 1;
+  33   1        delay(10);
+  34   1        EN  = 0;
+  35   1      }
+  36          void init()
+  37          {
+  38   1        cmd(0x38);
+  39   1        delay(10);
+  40   1        cmd(0x0e);
+  41   1        cmd(0x0f);
+  42   1        delay(100);
+  43   1        cmd(0x01);
+  44   1        delay(10);
+  45   1      }
+  46          void strings(unsigned char *string)
+  47          {
+  48   1        int i = 0;
+  49   1        while (string[i] != '\0')
+  50   1        {
+  51   2          write(string[i]);
+  52   2          i++;
+  53   2          }
+  54   1      }
+C51 COMPILER V9.60.0.0   PROJECT                                                           05/22/2024 19:10:38 PAGE 2   
+
+  55          unsigned char ADC_read()
+  56          {
+  57   1        unsigned char result;
+  58   1        READ  = 1;
+  59   1        WRITE = 0;
+  60   1        WRITE = 1;
+  61   1        while(INTR==1);
+  62   1          READ  = 0;
+  63   1        result = ADC_input;
+  64   1        WRITE = 0;
+  65   1        return result;
+  66   1      }
+  67          
+  68          void main()
+  69          {
+  70   1        unsigned char ADC_value;
+  71   1        P1 = 0xff;
+  72   1        P0 = 0x00;
+  73   1        P2 = 0x00;
+  74   1        while(1)
+  75   1        {
+  76   2          init();
+  77   2          strings("HI");
+  78   2        ADC_value = ADC_read();
+  79   2        P2 = ADC_value;
+  80   2        delay(50);
+  81   2      }
+  82   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    192    ----
+   CONSTANT SIZE    =      3    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----       5
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

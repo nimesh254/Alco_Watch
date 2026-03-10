@@ -1,0 +1,3 @@
+"p1.obj" 
+TO "p1" 
+PRINT(".\Listings\p1.m51") CODE( 0X0000-0X0FFF )
